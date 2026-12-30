@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: https://*.supabase.co; connect-src https://*.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: https://*.supabase.co; connect-src https://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sohba</title>
 <meta name="robots" content="noindex">
@@ -242,7 +242,7 @@ h1{font-size:24px;padding-top:8px}#who{padding:0;border:0;min-height:0;border-ra
 .hb.ok .tl{background:var(--dawn);color:var(--on)}.hb.ok.coran .tl{background:var(--lu)}
 .hb .row{padding:0 16px 14px}.hb .two button{flex:1;min-height:48px;font-size:17px;border-radius:27px}.hb.coran .go{background:var(--lu);border-color:var(--lu)}
 .hb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:16px}
-#andro{display:flex;align-items:center;gap:8px;margin-top:14px;padding:12px 8px 12px 18px;border-radius:26px;background:var(--up)}#andro>div{flex:1}#andro b,#andro .dim{display:block;line-height:1.35}#andro .dim{font-size:15px}#andro button{flex:none}#anx{border:0;padding:0;width:44px}
+#andro,.crt{display:flex;align-items:center;gap:8px;margin-top:14px;padding:12px 8px 12px 18px;border-radius:26px;background:var(--up)}#andro>div,.crt>div{flex:1}#andro b,#andro .dim,.crt b,.crt .dim{display:block;line-height:1.35}#andro .dim,.crt .dim{font-size:15px}#andro button,.crt button{flex:none}#anx,.crt .x{border:0;padding:0;width:44px}
 #eng{display:flex;align-items:center;gap:12px;margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:26px}#eng>div{flex:1}#eng b,#eng .dim{display:block;line-height:1.35}#eng button{flex:none}
 .exc{display:block;margin:8px auto 0;border:0;font-size:15px;color:var(--dim);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
 #pix{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px}#pix:empty{display:none}
@@ -257,7 +257,7 @@ h1{font-size:24px;padding-top:8px}#who{padding:0;border:0;min-height:0;border-ra
 .vs{margin:36px -16px 0;padding:34px 28px;text-align:center;background:linear-gradient(#0d343f,#123f49);border-block:1px solid #e9bd7855}
 .vs [lang=ar]{font:30px/1.9 Amiri,serif;color:var(--lu)}.vs p+p{margin-top:8px}.vs .big{font-size:22px;line-height:1.35}
 </style>
-<section id="v-jour" hidden><div id="run"></div><div id="andro" hidden><div><b>Installe Sohba</b><span class="dim" id="ant"></span></div><button class="go" id="anb">Installer</button><button id="anx" aria-label="Masquer">✕</button></div><div id="today"></div><div id="eng"></div>
+<section id="v-jour" hidden><div id="run"></div><div id="andro" hidden><div><b>Installe Sohba</b><span class="dim" id="ant"></span></div><button class="go" id="anb">Installer</button><button id="anx" aria-label="Masquer">✕</button></div><div id="ntc" class="crt" hidden><div><b>Active les notifications</b><span class="dim">Photos, messages et rappel du soir</span></div><button class="go" id="nta">Activer</button><button id="ntx" class="x" aria-label="Masquer">✕</button></div><div id="today"></div><div id="eng"></div>
 <h2 id="ft" style="font-size:23px"></h2><div id="pix"></div><ul id="feed"></ul><div id="autres"></div><h2>Résultats du groupe</h2><div id="grp"></div><div class="vs" id="vs"></div></section>
 
 <style>
@@ -309,11 +309,19 @@ dialog img{display:block;max-width:100%;max-height:72vh;margin:auto;border-radiu
 <nav id="nav" hidden><div><button data-tab="jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v4M4.500 10.500l2 2M19.500 10.500l-2 2M7 21.500h10"/></svg>Aujourd'hui</button><button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/></svg>Mon suivi</button><button data-tab="fil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-5 4v-4a2.500 2.500 0 0 1-2-2.500z"/></svg>Messages<span id="nb" hidden></span></button></div></nav>
 <input type="file" id="file" accept="image/*" hidden>
 <dialog id="acc"><h2 style="margin-top:0">Mon compte</h2>
-<button id="avb" class="go">Choisir mon avatar</button>
+<div class="row"><button id="avb" class="go">Choisir mon avatar</button><button id="ntb">Notifications</button></div>
 <p style="margin-top:18px"></p><button id="bk">Télécharger mes pointages</button><p class="dim">Tes pointages dans un fichier CSV, lisible dans Excel, sans les photos.</p>
 <form id="pf"><label for="np">Nouveau mot de passe</label><input id="np" type="password" minlength="8" maxlength="72" autocomplete="new-password" required style="width:100%;min-height:48px;margin:8px 0;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)"><button>Changer</button></form>
 <p id="am" role="status"></p><div class="row"><button id="out">Se déconnecter</button><button id="ac">Fermer</button></div></dialog>
 <dialog id="avd"><h2 style="margin-top:0">Choisis ton avatar</h2><div id="avg"></div><p id="avm" role="status"></p><button id="avc" class="go">Terminé</button></dialog>
+<style>
+#ntr label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-bottom:1px solid var(--line)}#ntr input{appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:15px;background:var(--line);transition:background .2s;cursor:pointer}
+#ntr input::before{content:"";display:block;width:24px;height:24px;margin:3px;border-radius:50%;background:var(--ink);transition:transform .2s}#ntr input:checked{background:var(--lu)}#ntr input:checked::before{transform:translateX(20px)}#ntr input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#ntr select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:inherit;font:inherit}
+</style>
+<dialog id="ntd"><h2 style="margin-top:0">Notifications</h2><p id="ntm" role="status"></p>
+<div id="ntr"><label>Photo du fajr partagée par un frère<input type="checkbox" id="np1"></label><label>Nouveaux messages<input type="checkbox" id="np2"></label><label>Rappel du soir pour l'intention<input type="checkbox" id="np3"></label><label id="nhl">Heure du rappel<select id="nph"></select></label></div>
+<div class="row" style="margin-top:18px"><button id="nto" class="go">Activer sur ce téléphone</button><button id="ntf">Fermer</button></div></dialog>
 <dialog id="dlg"><img id="di" alt="Photo du jour"><p id="dt"></p><button id="dc">Fermer</button></dialog>
 
 <script src="supabase.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>

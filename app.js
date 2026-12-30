@@ -157,7 +157,7 @@ function render(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
   document.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===per));
   if(j){const n=mode==='new';$('jt').textContent=n?'Rejoindre le groupe':'Se connecter';$('jb').textContent=busy?'Un instant…':n?'Rejoindre':'Se connecter';$('jb').disabled=busy;$('jm').textContent=n?"J'ai déjà un compte":"J'ai un code d'invitation";$('fc').hidden=!n;$('code').required=n;$('pw').autocomplete=n?'new-password':'current-password'}
-  installer();
+  installer();$('ntc').hidden=!(inn&&PUSH&&prt&&!nt&&!ntx&&Notification.permission==='default'&&$('andro').hidden);
   if(!inn)return;
   document.querySelectorAll('.ty').forEach(d=>d.innerHTML=Object.keys(T).map(y=>`<button data-ty="${y}" aria-pressed="${y===ty}">${IC[y]}${T[y].nom}</button>`).join(''));
   $('v-stats').className=ty==='coran'?'co':'';
@@ -214,6 +214,7 @@ function talk(){
   const all=[...fil,...events()].sort((a,b)=>new Date(a.a)-new Date(b.a));
   let d='';$('old').hidden=!more;
   $('msgs').innerHTML=all.length?all.map(m=>{const k=key(new Date(m.a)),me=m.membre===mid,h=k===d?'':`<h3>${esc(cap(long(k)))}</h3>`;d=k;if(m.ev)return h+evt(m);return h+`<div class="ml ${me?'me':''}">${me?'':av(m.membre)}<div class="m"><small>${me?'':esc(mem[m.membre]?.name||'Ancien membre')+' · '}${hm(m.a)}${me?`<button data-m="${+m.id}">${ask==='m'+m.id?'Confirmer':'Supprimer'}</button>`:''}</small>${esc(m.texte)}</div></div>`}).join(''):'<p class="dim">Aucun message pour le moment. Lance la discussion.</p>';
+  if(reg&&!document.hidden)reg.getNotifications({tag:'msg'}).then(L=>L.forEach(x=>x.close())).catch(()=>{});
   const last=fil.at(-1)?.id||0;if(last>seen){seen=last;try{localStorage.setItem('fajr-vu',last)}catch{}}
   vu=Date.now();try{localStorage.setItem('fajr-vu-le',vu)}catch{}
 }
@@ -248,7 +249,7 @@ $('join').onsubmit=e=>{e.preventDefault();const nom=$('name').value.trim(),passw
     if(mode==='new'){const d=await run(sb.auth.signUp({email,password,options:{data:{nom,code:$('code').value.trim()}}}));if(!d.session)throw Error('confirm')}
     else await run(sb.auth.signInWithPassword({email,password}));
     $('pw').value='';if($('pw').type==='text')$('pwv').click();const neuf=mode==='new';await enter();if(neuf&&mid)setTimeout(choisir,300)})};
-$('out').onclick=async()=>{await sb.auth.signOut({scope:'local'}).catch(()=>{});mid=null;mem={};pts={};urls={};fil=[];lk={};eng={};mode='in';$('acc').close();render()};
+$('out').onclick=async()=>{await couper();await sb.auth.signOut({scope:'local'}).catch(()=>{});mid=null;mem={};pts={};urls={};fil=[];lk={};eng={};mode='in';$('acc').close();render()};
 $('pf').onsubmit=async e=>{e.preventDefault();$('am').textContent='Un instant…';try{await run(sb.auth.updateUser({password:$('np').value}));$('np').value='';$('am').textContent='Mot de passe changé.'}catch(x){console.warn(x);$('am').textContent="Changement refusé. Déconnecte-toi, reconnecte-toi et réessaie, ou demande à l'administrateur."}};
 $('bk').onclick=async()=>{try{await load(true);const c=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"',L=[['Prénom','Jour','Objectif','Fait','Pointé le','Photo']];
   for(const k of Object.keys(pts).sort())for(const y in pts[k][mid]||{}){const x=pts[k][mid][y];L.push([mem[mid].name,k,T[y].nom,x.s?'Oui':x.x?'Excusé':'Non',new Date(x.at).toLocaleString('fr-FR'),x.photo||''])}
@@ -273,20 +274,61 @@ addEventListener('appinstalled',()=>{masque=true;installer()});
 $('anb').onclick=async()=>{const i=invite;invite=null;if(i){i.prompt();const r=await i.userChoice.catch(()=>null);if(r?.outcome==='accepted')masque=true}installer()};
 $('anx').onclick=()=>{masque=true;try{localStorage.setItem('sohba-inst','1')}catch{}installer()};
 $('pwv').onclick=()=>{const v=$('pw').type==='password';$('pw').type=v?'text':'password';$('pwv').textContent=v?'Masquer':'Afficher';$('pwv').setAttribute('aria-pressed',v)};
+// Notifications : réglages propres à chaque appareil. Sur iPhone, seulement depuis l'app installée.
+const PUSH='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&(!IOS||posee);
+let reg=null,nt=null,prt=false,ntx=false;try{ntx=!!localStorage.getItem('sohba-ntx')}catch{}
+const DEF={photo:true,message:true,soir:21};
+const memo=v=>{try{v?localStorage.setItem('sohba-notif',JSON.stringify({m:mid,v})):localStorage.removeItem('sohba-notif')}catch{}};
+const abo=()=>reg?.pushManager.getSubscription();
+async function regler(v){
+  let s=await abo();
+  if(!s){const k=await run(sb.rpc('notif_cle'));if(!k)throw Error('clé absente');
+    s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))})}
+  const j=s.toJSON();await run(sb.rpc('notif_regler',{p_endpoint:s.endpoint,p_cle:j.keys.p256dh,p_auth:j.keys.auth,p_photo:v.photo,p_message:v.message,p_soir:v.soir}));nt=v;memo(v);
+}
+async function couper(){if(!reg||!mid)return;try{const s=await abo();if(s){await run(sb.rpc('notif_arreter',{p_endpoint:s.endpoint}));await s.unsubscribe()}}catch(e){console.warn(e)}nt=null;memo()}
+async function brancher(){
+  if(!PUSH)return;
+  try{reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const s=await abo();nt=s&&Notification.permission==='granted'?await run(sb.rpc('notif_lire',{p_endpoint:s.endpoint})):null;
+    // Abonnement perdu par le téléphone : on le rétablit avec les mêmes réglages.
+    if(!nt&&Notification.permission==='granted'){let x;try{x=JSON.parse(localStorage.getItem('sohba-notif'))}catch{}if(x?.m===mid)await regler(x.v)}
+    prt=true}catch(e){console.warn(e)}
+  if(ok)render();
+}
+const BLOC="Les notifications sont bloquées. Autorise-les pour Sohba dans les réglages du téléphone, puis reviens ici.";
+function panneau(t){
+  const p=PUSH?Notification.permission:'',on=!!nt;$('ntr').hidden=!on;$('nto').hidden=!PUSH||!reg||p==='denied';$('nto').textContent=on?'Tout désactiver':'Activer sur ce téléphone';$('nto').className=on?'':'go';
+  $('ntm').textContent=t||(!PUSH?IOS&&!posee?"Ajoute d'abord Sohba à l'écran d'accueil, puis ouvre-la depuis son icône.":"Ce navigateur ne permet pas les notifications.":p==='denied'?BLOC:on?'Choisis ce que tu veux recevoir sur ce téléphone.':"Reçois les photos du fajr, les messages et un rappel le soir. Tu choisis ensuite ce que tu gardes.");
+  if(on){$('np1').checked=nt.photo;$('np2').checked=nt.message;$('np3').checked=nt.soir!=null;$('nhl').hidden=nt.soir==null;$('nph').value=nt.soir??21}
+}
+$('nph').innerHTML=[17,18,19,20,21,22,23].map(h=>`<option value="${h}">${h} h</option>`).join('');
+async function activer(){
+  if(!$('ntd').open)$('ntd').showModal();panneau('Un instant…');
+  try{if(await Notification.requestPermission()!=='granted'){panneau(Notification.permission==='denied'?BLOC:"Tu n'as pas donné l'autorisation. Tu peux réessayer quand tu veux.");render();return}
+    await regler(DEF);panneau("C'est activé. Choisis ce que tu veux recevoir.")}catch(e){console.warn(e);panneau("Ça n'a pas fonctionné. Vérifie ta connexion et réessaie.")}
+  render();
+}
+$('ntb').onclick=()=>{$('acc').close();panneau();$('ntd').showModal()};$('ntf').onclick=()=>$('ntd').close();$('nta').onclick=activer;
+$('ntx').onclick=()=>{ntx=true;try{localStorage.setItem('sohba-ntx','1')}catch{}render()};
+$('nto').onclick=async()=>{if(!nt)return activer();$('nto').disabled=true;await couper();$('nto').disabled=false;panneau('Notifications désactivées sur ce téléphone.');render()};
+$('ntr').onchange=async()=>{const v={photo:$('np1').checked,message:$('np2').checked,soir:$('np3').checked?+$('nph').value:null};$('nhl').hidden=v.soir==null;
+  try{await regler(v);$('ntm').textContent='Enregistré.'}catch(e){console.warn(e);panneau("Ça n'a pas été enregistré. Réessaie.")}};
+navigator.serviceWorker?.addEventListener('message',e=>{const o=e.data?.o;if(!ok||!mid||!['jour','fil'].includes(o))return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());tab=o;ask='';sel='';render();if(o==='fil')chat().then(()=>{render();down()}).catch(console.warn);else{scrollTo(0,0);fresh()}});
 async function enter(){
   const{session}=await run(sb.auth.getSession());if(!session){mid=null;return}
   try{seen=+localStorage.getItem('fajr-vu')||0;vu=+localStorage.getItem('fajr-vu-le')||+dt(now())-432e5}catch{}
   await Promise.all([load(true),chat()]);
   if(!mem[session.user.id]){await sb.auth.signOut({scope:'local'});mid=null;say("Ce compte ne fait plus partie du groupe.");return}
-  mid=session.user.id;
+  mid=session.user.id;brancher();
 }
 async function start(){
   const F=window.FAJR||{};
   if(!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(F.url||'')||/REMPLACER/.test(F.cle||'REMPLACER')){$('load').textContent="Installation à terminer : renseigne l'adresse et la clé dans le fichier config.js.";return}
-  const h=location.hash.slice(1);if(h){try{codeInv=decodeURIComponent(h);localStorage.setItem('sohba-code',codeInv)}catch{}history.replaceState(null,'',location.pathname)}
+  const h=location.hash.slice(1);if(h){try{codeInv=decodeURIComponent(h);localStorage.setItem('sohba-code',codeInv)}catch{}}
+  const o=new URLSearchParams(location.search).get('o');if(['jour','fil'].includes(o))tab=o;if(h||o)history.replaceState(null,'',location.pathname);
   $('code').value=codeInv;
   sb=supabase.createClient(F.url,F.cle);
-  try{await enter();ok=true;render()}catch(e){console.warn(e);$('load').textContent='Connexion impossible pour le moment. Vérifie ton réseau, puis rouvre la page.'}
+  try{await enter();ok=true;render();if(mid&&tab==='fil')down()}catch(e){console.warn(e);$('load').textContent='Connexion impossible pour le moment. Vérifie ton réseau, puis rouvre la page.'}
 }
 start();
 }
