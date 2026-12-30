@@ -95,7 +95,7 @@ function tete(a){
 const av=(id,s)=>{const a=AVA[mem[id]?.avatar??-1],t=s?`width:${s}px;height:${s}px;font-size:${s*.42|0}px;`:'';
   return a?`<span class="av" style="${t}">${tete(a)}</span>`:`<span class="av" style="${t}background:${TON[Math.max(0,Object.keys(mem).sort().indexOf(id))%6]}">${esc([...String(mem[id]?.name||'?')][0].toUpperCase())}</span>`};
 // Sens rendus librement en français ; références à côté.
-const VS=[['Oui, la récitation du Coran à l’aube a ses témoins.','Coran, 17:78','إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا'],['Celui qui prie la prière de l’aube est sous la protection d’Allah.','Sahih Muslim, 657'],['Les œuvres les plus aimées d’Allah sont les plus régulières, même petites.','Sahih al-Bukhari, 6464'],['Les deux rak‘as de l’aube valent mieux que ce monde et tout ce qu’il contient.','Sahih Muslim, 725'],['Le meilleur d’entre vous est celui qui apprend le Coran et l’enseigne.','Sahih al-Bukhari, 5027']];
+const VS=[['Les œuvres les plus aimées d’Allah sont les plus régulières, même petites.','Sahih al-Bukhari, 6464']];
 const TAP=['#8c2f3a','#1f6b55','#2c4f86','#a5522b','#7a2740','#1d5f66','#a8742c','#93303c'];
 const TENUES=['--q:#f7f2e7;--k:#ffffff;--m:#8c2f3a;--p:#a9744f', '--q:#c8b08c;--k:#f3ead8;--m:#1f6b55;--p:#8a5a3a', '--q:#dfe7e6;--k:#24424d;--m:#a5522b;--p:#c08a63', '--q:#7f979b;--k:#f7f2e7;--m:#7a2740;--p:#6e4630', '--q:#f1e6d0;--k:#6b4a2f;--m:#2c4f86;--p:#b98259', '--q:#5f7a6c;--k:#ffffff;--m:#a8742c;--p:#94623f', '--q:#fbf8f1;--k:#e9dcc3;--m:#1d5f66;--p:#5d3a28', '--q:#8c7a66;--k:#24424d;--m:#93303c;--p:#c3906b'];
 const PO=[[172,452,1.15],[229,455,1.2],[204,438,.95],[246,449,1.1],[152,450,1.1],[186,428,.8],[213,422,.7],[196,416,.6]];
