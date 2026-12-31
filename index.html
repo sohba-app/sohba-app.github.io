@@ -235,12 +235,12 @@ h1{font-size:24px;padding-top:8px}#who{padding:0;border:0;min-height:0;border-ra
 </form>
 
 <style>
-#run{display:flex;align-items:center;gap:16px;padding:12px 0 0}#run .big{font-size:64px;line-height:.85;color:var(--dawn)}#run b{display:block;font-size:18px}
+
 .hb{background:var(--up);border-radius:26px;margin-top:12px;overflow:hidden}
 .hb .hd{display:flex;gap:14px;align-items:center;padding:14px 16px 12px}.hb .hd>div{flex:1}.hb .row button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.hb b{display:block;font-size:19px;line-height:1.25}
-.ic{width:22px;height:22px;flex:none}.tl{display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:#154753;color:var(--dawn);flex:none}.tl .ic{width:30px;height:30px}.coran .tl{color:var(--lu)}
-.hb.ok .tl{background:var(--dawn);color:var(--on)}.hb.ok.coran .tl{background:var(--lu)}
-.hb .row{padding:0 16px 14px}.hb .two button{flex:1;min-height:48px;font-size:17px;border-radius:27px}.hb.coran .go{background:var(--lu);border-color:var(--lu)}
+.ic{width:22px;height:22px;flex:none}.tl{display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:#154753;color:var(--dawn);flex:none}.tl .ic{width:30px;height:30px}
+.hb.ok .tl{background:var(--dawn);color:var(--on)}
+.hb .row{padding:0 16px 14px}.hb .two button{flex:1;min-height:48px;font-size:17px;border-radius:27px}
 .hb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:16px}
 #andro,.crt{display:flex;align-items:center;gap:8px;margin-top:14px;padding:12px 8px 12px 18px;border-radius:26px;background:var(--up)}#andro>div,.crt>div{flex:1}#andro b,#andro .dim,.crt b,.crt .dim{display:block;line-height:1.35}#andro .dim,.crt .dim{font-size:15px}#andro button,.crt button{flex:none}#anx,.crt .x{border:0;padding:0;width:44px}
 #eng{display:flex;align-items:center;gap:12px;margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:26px}#eng>div{flex:1}#eng b,#eng .dim{display:block;line-height:1.35}#eng button{flex:none}
@@ -249,19 +249,20 @@ h1{font-size:24px;padding-top:8px}#who{padding:0;border:0;min-height:0;border-ra
 #pix .pc{position:relative;flex:none;width:170px;height:220px;border-radius:24px;overflow:hidden;scroll-snap-align:center;background:var(--up)}
 #pix .ph{display:block;width:100%;height:100%;padding:0;border:0;border-radius:0}#pix img{display:block;width:100%;height:100%;object-fit:cover}
 #pix .pc>div{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;padding:34px 4px 4px 14px;color:#fff;background:linear-gradient(transparent,#03151de8);pointer-events:none}#pix .pa{position:absolute;top:10px;left:10px;pointer-events:none}#pix .av{width:40px;height:40px;font-size:17px;box-shadow:0 0 0 2px #fbf5ea}#pix p{flex:1}#pix b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}#pix small{display:block;font-size:13px;line-height:1.3;color:#d9f5ea}
-#pix .lk{pointer-events:auto;color:#fff}#pix .lk.on{color:var(--lu)}
-.hb .pm{display:block;position:relative;width:100%;min-height:0;padding:0;border:0;border-radius:0;background:none;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.hb .pm img{margin:0}.hb .pm:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
+#pix .pc>.sp{inset:0;height:100%;justify-content:center;padding:0 0 44px;background:linear-gradient(#17606b,#4f8a86 45%,#e8a27c)}#pix .pc>.s1{background:linear-gradient(#2c4a7c,#7c6a96 45%,#e59a92)}#pix .pc>.s2{background:linear-gradient(#12604f,#4f9479 45%,#e6c283)}#pix .pc>.s3{background:linear-gradient(#573a68,#a3607a 45%,#efae7e)}#pix .mt{position:absolute;inset:0;width:100%;height:100%;opacity:.6}#pix .sp .av{position:relative;box-shadow:0 0 0 3px #fbf5ea,0 6px 22px #03151d73}#pix .lk{pointer-events:auto;color:#fff}#pix .lk.on{color:#ff5a64}
+.hb .pm{display:block;position:relative;width:76%;margin:2px auto 18px;min-height:0;padding:0;border:0;border-radius:20px;background:none;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.hb .pm img{margin:0;border-radius:20px}.hb.ok{box-shadow:inset 0 0 0 2px var(--lu)}.hb .ck{flex:none;width:34px;height:34px;padding:7px;border-radius:50%;background:var(--lu);fill:none;stroke:var(--on);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.hb .pm:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.hb .pl{width:100%;min-height:0;border:0;border-radius:26px;background:none;color:inherit;font:inherit;text-align:left;padding:14px 16px;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.pl .lt{display:none;font-size:14px;line-height:1.3}.pl.tip .lt{display:block}.pl.tip .dim:not(.lt){display:none}
 .pm span{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#03151dd9;color:#f5efe2;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .2s}.pm.tip span,[aria-busy=true] .pm span{opacity:1}#pmt:empty{display:none}#pmd .col{display:grid;gap:10px}#pmd button{min-height:52px;width:100%}
 .ph{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ph img,.hb img,#dlg img{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
-#feed{list-style:none;margin:8px 0 0;padding:0}#feed li{display:flex;gap:14px;align-items:center;padding:9px 0}#feed .rg{width:60px;height:60px}#feed b{display:block}#feed li>div{flex:1}
-.lk{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;min-width:44px;min-height:44px;padding:0 8px;border:0;color:var(--dim);background:none!important;font-weight:600;font-size:14px}.lk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}.lk.on{color:var(--dawn)}.lk.on svg{fill:currentColor}
-#autres{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#autres:empty{display:none}#autres .rg{width:46px;height:46px}#autres .av{width:32px;height:32px;font-size:14px;opacity:.85}
+
+.lk{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;min-width:44px;min-height:44px;padding:0 8px;border:0;color:var(--dim);background:none!important;font-weight:600;font-size:14px}.lk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}.lk.on{color:#ff5a64}.lk.on svg{fill:currentColor}
+
 .vs{margin:36px -16px 0;padding:34px 28px;text-align:center;background:linear-gradient(#0d343f,#123f49);border-block:1px solid #e9bd7855}
 .vs [lang=ar]{font:30px/1.9 Amiri,serif;color:var(--lu)}.vs p+p{margin-top:8px}.vs .big{font-size:22px;line-height:1.35}
 </style>
-<section id="v-jour" hidden><div id="run"></div><div id="andro" hidden><div><b>Installe Sohba</b><span class="dim" id="ant"></span></div><button class="go" id="anb">Installer</button><button id="anx" aria-label="Masquer">✕</button></div><div id="ntc" class="crt" hidden><div><b>Active les notifications</b><span class="dim">Photos, messages et rappel du soir</span></div><button class="go" id="nta">Activer</button><button id="ntx" class="x" aria-label="Masquer">✕</button></div><div id="today"></div><div id="eng"></div>
-<h2 id="ft" style="font-size:23px"></h2><div id="pix"></div><ul id="feed"></ul><div id="autres"></div><h2>Résultats du groupe</h2><div id="grp"></div><div class="vs" id="vs"></div></section>
+<section id="v-jour" hidden><div id="andro" hidden><div><b>Installe Sohba</b><span class="dim" id="ant"></span></div><button class="go" id="anb">Installer</button><button id="anx" aria-label="Masquer">✕</button></div><div id="ntc" class="crt" hidden><div><b>Active les notifications</b><span class="dim">Photos, messages et rappel du soir</span></div><button class="go" id="nta">Activer</button><button id="ntx" class="x" aria-label="Masquer">✕</button></div><div id="today"></div><div id="eng"></div>
+<h2 id="ft" style="font-size:23px"></h2><div id="pix"></div><p id="vide" class="dim" style="margin:0" hidden>Les frères présents apparaîtront ici.</p><h2>Résultats du groupe</h2><div id="grp"></div><div class="vs" id="vs"></div></section>
 
 <style>
 [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
@@ -325,7 +326,7 @@ dialog img{display:block;max-width:100%;max-height:72vh;margin:auto;border-radiu
 <dialog id="ntd"><h2 style="margin-top:0">Notifications</h2><p id="ntm" role="status"></p>
 <div id="ntr"><label>Photo du fajr partagée par un frère<input type="checkbox" id="np1"></label><label>Nouveaux messages<input type="checkbox" id="np2"></label><label>Rappel du soir pour l'intention<input type="checkbox" id="np3"></label><label id="nhl">Heure du rappel<select id="nph"></select></label></div>
 <div class="row" style="margin-top:18px"><button id="nto" class="go">Activer sur ce téléphone</button><button id="ntf">Fermer</button></div></dialog>
-<dialog id="pmd" aria-label="Ma photo du fajr" style="width:min(94vw,360px)"><div class="col"><button id="pmc" class="go">Changer la photo</button><button id="pme">Corriger</button><p id="pmt" class="dim" role="status" style="margin:0"></p><button id="pmf">Fermer</button></div></dialog>
+<dialog id="pmd" aria-label="Ma photo du fajr" style="width:min(94vw,360px)"><div class="col"><p id="pmh" style="margin:4px 0 8px;font-size:19px;line-height:1.35;text-align:center" hidden><b>Fajr validé</b><br><span class="dim">Tu veux partager une photo ?</span></p><button id="pmc" class="go">Changer la photo</button><button id="pms">Supprimer la photo</button><button id="pme">Corriger</button><p id="pmt" class="dim" role="status" style="margin:0"></p><button id="pmf">Fermer</button></div></dialog>
 <dialog id="dlg"><img id="di" alt="Photo du jour"><p id="dt"></p><button id="dc">Fermer</button></dialog>
 
-<script src="supabase.js"></script><script src="config.js"></script><script src="app.js?v=4"></script></body></html>
+<script src="supabase.js"></script><script src="config.js"></script><script src="app.js?v=5"></script></body></html>

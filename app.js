@@ -103,20 +103,21 @@ function card(el,m,k){
   const mine=m===mid,t=k===now(),off=busy?'disabled':'';
   el.innerHTML=(t&&el.id==='today'?'':`<p>${esc(cap(long(k)))}</p>`)+part('fajr')+part('coran')+(mine&&!get(m,k)&&!get(m,k,'coran')?`<button class="exc" data-a="exc" ${off}>Voyage, maladie, garde : excuser ${t?'ce jour':'ce jour-là'}</button>`:'');el.dataset.k=k;el.setAttribute('aria-busy',busy);
   function part(y){const e=get(m,k,y),x=T[y];
-    let h=`<div class="hb ${y} ${e?.s?'ok':''}"><div class="hd"><span class="tl">${IC[y]}</span><div><b>${e?(e.x?x.nom:e.s?x.oui:x.non):t?x.q:x.q2}</b><span class="dim">${e?(e.x?'Jour excusé':esc(cap(when(e,k)))):''}</span></div></div>`;
+    const suite=t&&mine&&e?.s&&y==='fajr'?stats(mid,'0000','fajr').run:0,lp=mine&&e?.s&&!e.photo,aide=y==='coran'?'Appui long pour corriger':'Appui long pour ajouter une photo';// Validé : aucun bouton, les options s'ouvrent par appui long.
+    let h=`<div class="hb ${y} ${e?.s?'ok':''}"><${lp?`button class="hd pl" data-pm="${k}" data-py="${y}" aria-label="${x.oui}. ${aide}"`:'div class="hd"'}><span class="tl">${IC[y]}</span><div><b>${e?(e.x?x.nom:e.s?x.oui:x.non):t?x.q:x.q2}</b><span class="dim">${e?(e.x?'Jour excusé':suite>1?suite+' fajrs consécutifs':esc(cap(when(e,k)))):''}</span>${lp?`<span class="dim lt">${busy?'Un instant…':aide}</span>`:''}</div>${e?.s?'<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg>':''}</${lp?'button':'div'}>`;
+    if(lp)return h+'</div>';
     // Ma photo : rien d'apparent, les options s'ouvrent par appui long.
     if(e?.photo&&mine)return h+`<button class="pm" data-pm="${k}" aria-label="Ta photo du jour. Appui long pour la changer ou corriger"><img data-p="${esc(e.photo)}" alt=""><span>${busy?'Un instant…':'Appui long pour modifier'}</span></button></div>`;
     if(e?.photo)h+=`<img data-p="${esc(e.photo)}" alt="Photo du jour">`;
-    if(mine)h+=e?`<div class="row">${e.s&&y==='fajr'?`<button data-y="fajr" data-a="photo" ${off}>${IC.photo}${busy?'Envoi…':'Photo (facultatif)'}</button>`:''}<button data-y="${y}" data-a="del" ${off}>${ask===k+y?'Confirmer la suppression':'Corriger'}</button></div>`
+    if(mine)h+=e?`<div class="row"><button data-y="${y}" data-a="del" ${off}>${ask===k+y?'Confirmer la suppression':'Corriger'}</button></div>`
       :`<div class="row two"><button class="go" data-y="${y}" data-a="1" ${off}>${x.y}</button><button data-y="${y}" data-a="0" ${off}>${x.n}</button></div>`;
     return h+'</div>'}
 }
 function click(ev){
   const b=ev.target.closest('[data-a]');if(!b||busy)return;const k=ev.currentTarget.dataset.k,a=b.dataset.a,y=b.dataset.y,e=get(mid,k,y);
-  if(a==='photo'){target=k;$('file').value='';$('file').click();return}
   if(a==='del'){if(ask!==k+y){ask=k+y;render();return}ask='';act(async()=>{await run(sb.from('pointages').delete().eq('membre',mid).eq('jour',k).eq('type',y));if(e?.photo)await rm(e.photo);await load(k<add(now(),-14))});return}
   if(a==='exc'){ask='';act(async()=>{for(const y of['fajr','coran'])if(!get(mid,k,y))await run(sb.from('pointages').insert({membre:mid,jour:k,type:y,present:false,excuse:true}));await load(k<add(now(),-14))});return}
-  ask='';act(async()=>{await run(sb.from('pointages').insert({membre:mid,jour:k,type:y,present:a==='1'}));await load(k<add(now(),-14))});
+  ask='';act(async()=>{await run(sb.from('pointages').insert({membre:mid,jour:k,type:y,present:a==='1'}));await load(k<add(now(),-14));if(a==='1'&&y==='fajr'&&k===now())options(k,y,true)});
 }
 async function shrink(f){
   const u=URL.createObjectURL(f),i=new Image();
@@ -132,22 +133,25 @@ $('file').onchange=()=>{const f=$('file').files[0],k=target;if(!f)return;act(asy
 })};
 $('today').onclick=$('day').onclick=click;
 // Page encore en mémoire dans une version plus ancienne que ce fichier : on la recharge, une seule fois.
-if(!$('pmd')){try{if(!sessionStorage.getItem('sohba-maj')){sessionStorage.setItem('sohba-maj','1');location.reload()}}catch{}}
+if(!$('vide')||$('run')){try{if(sessionStorage.getItem('sohba-maj')!=='5'){sessionStorage.setItem('sohba-maj','5');location.reload()}}catch{}}
 // Appui long (ou clic droit) sur ma photo : changer ou corriger. Un simple toucher rappelle le geste.
-let lpt=0,lpx,lpy,lpo=false,pmk='',pmd=false;
-const mien=e=>{const b=e.target.closest?.('.pm,.ph');return b&&!busy&&mid&&(b.dataset.pm||b.dataset.ph===mid&&(b.dataset.k||now()))||''};
-const options=k=>{clearTimeout(lpt);if(!get(mid,k)?.photo||$('pmd').open)return;pmk=k;pmd=false;$('pme').textContent='Corriger';$('pmt').textContent='';$('pmd').showModal()};
-document.addEventListener('pointerdown',e=>{lpo=false;pmd=!!e.target.closest?.('#pmd');clearTimeout(lpt);const k=mien(e);if(!k||e.button)return;lpx=e.clientX;lpy=e.clientY;lpt=setTimeout(()=>{lpo=true;navigator.vibrate?.(15);options(k)},500)},true);
+let lpt=0,lpx,lpy,lpo=false,pmk='',pmy='fajr',pmd=false;
+const mien=e=>{const b=e.target.closest?.('.pm,.pl,.ph');return b&&!busy&&mid&&(b.dataset.pm||b.dataset.ph===mid&&(b.dataset.k||now()))||''};
+const options=(k,y='fajr',neuf=false)=>{clearTimeout(lpt);const x=get(mid,k,y);if(!x?.s||$('pmd').open)return;$('pmc').textContent=x.photo?'Changer la photo':'Ajouter une photo';$('pmh').hidden=!neuf;$('pme').hidden=neuf;$('pms').hidden=!x.photo;$('pms').textContent='Supprimer la photo';$('pmf').textContent=neuf?'Plus tard':'Fermer';pmk=k;pmy=y;$('pmc').hidden=y!=='fajr';$('pmd').setAttribute('aria-label',y==='fajr'?'Mon fajr à la mosquée':'Ma lecture du Coran');pmd=false;$('pme').textContent='Corriger';$('pmt').textContent='';$('pmd').showModal()};
+document.addEventListener('pointerdown',e=>{lpo=false;pmd=!!e.target.closest?.('#pmd');clearTimeout(lpt);const k=mien(e),y=e.target.closest?.('.pl')?.dataset.py;if(!k||e.button)return;lpx=e.clientX;lpy=e.clientY;lpt=setTimeout(()=>{lpo=true;navigator.vibrate?.(15);options(k,y)},500)},true);
 document.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-lpx,e.clientY-lpy)>10)clearTimeout(lpt)},true);
 for(const t of['pointerup','pointercancel','scroll'])document.addEventListener(t,()=>clearTimeout(lpt),true);
-document.addEventListener('contextmenu',e=>{const k=mien(e);if(k){e.preventDefault();lpo=e.pointerType==='touch';options(k)}});
+document.addEventListener('contextmenu',e=>{const k=mien(e);if(k){e.preventDefault();lpo=e.pointerType==='touch';options(k,e.target.closest('.pl')?.dataset.py)}});
 // Le relâchement qui suit l'appui long ne doit ni agrandir la photo ni toucher un bouton du menu.
 document.addEventListener('click',e=>{if(lpo||e.detail&&e.target.closest('#pmd')&&!pmd){lpo=false;e.stopPropagation();e.preventDefault();return}
-  const b=e.target.closest('.pm');if(!b||busy)return;if(!e.detail)return options(b.dataset.pm);b.classList.add('tip');setTimeout(()=>b.classList.remove('tip'),2200)},true);
+  const b=e.target.closest('.pm,.pl');if(!b||busy)return;if(!e.detail)return options(b.dataset.pm,b.dataset.py);b.classList.add('tip');setTimeout(()=>b.classList.remove('tip'),2200)},true);
 $('pmc').onclick=()=>{$('pmd').close();target=pmk;$('file').value='';$('file').click()};
 $('pmf').onclick=()=>$('pmd').close();
-$('pme').onclick=()=>{if($('pme').textContent==='Corriger'){$('pme').textContent='Confirmer la suppression';$('pmt').textContent='Ta validation et ta photo seront effacées. Tu pourras valider de nouveau.';return}
-  $('pmd').close();const k=pmk,e=get(mid,k);if(e)act(async()=>{await run(sb.from('pointages').delete().eq('membre',mid).eq('jour',k).eq('type','fajr'));if(e.photo)await rm(e.photo);await load(k<add(now(),-14))})};
+// Retire la photo seule : le fajr reste validé.
+$('pms').onclick=()=>{if($('pms').textContent==='Supprimer la photo'){$('pms').textContent='Confirmer';$('pme').textContent='Corriger';$('pmt').textContent='Seule la photo sera supprimée. Ton fajr reste validé.';return}
+  $('pmd').close();const k=pmk,e=get(mid,k);if(e?.photo)act(async()=>{await run(sb.from('pointages').update({photo:null}).eq('membre',mid).eq('jour',k).eq('type','fajr'));await rm(e.photo);await load(k<add(now(),-14))})};
+$('pme').onclick=()=>{if($('pme').textContent==='Corriger'){$('pms').textContent='Supprimer la photo';$('pme').textContent='Confirmer la suppression';$('pmt').textContent=(pmy==='fajr'?get(mid,pmk)?.photo?'Ta validation et ta photo seront effacées.':'Ta validation sera effacée.':'Ta lecture du jour sera effacée.')+' Tu pourras valider de nouveau.';return}
+  $('pmd').close();const k=pmk,y=pmy,e=get(mid,k,y);if(e)act(async()=>{await run(sb.from('pointages').delete().eq('membre',mid).eq('jour',k).eq('type',y));if(e.photo)await rm(e.photo);await load(k<add(now(),-14))})};
 
 function stats(m,from,ty){
   const t=now(),done=new Set(),exc=new Set();let start=mem[m].joined||t;
@@ -185,18 +189,17 @@ function render(){
   const nw=fil.filter(m=>m.id>seen&&m.membre!==mid).length+events().filter(e=>e.photo&&e.membre!==mid&&+new Date(e.a)>vu).length;$('nb').hidden=!nw||tab==='fil';$('nb').textContent=nw;
   const L=list();
   if(tab==='jour'){card($('today'),mid,t);
-    engage();const r=stats(mid,'0000','fajr').run;
-    $('run').innerHTML=`<span class="big">${r}</span><div><b>${r>1?'Fajrs à la mosquée consécutifs':'Fajr à la mosquée'}</b>${r?'':'<span class="dim">Le décompte commence au prochain fajr à la mosquée</span>'}</div>`;
+    engage();
     $('grp').innerHTML=[[tot.mois,'ce mois\u2011ci'],[tot.total,'depuis le début']].map(([n,l])=>`<div><span class="big">${n}</span><span class="dim">${n>1?'Fajrs':'Fajr'} à la mosquée ${l}</span></div>`).join('');
     const v=VS[Math.round(dt(t)/864e5)%VS.length];$('vs').innerHTML=(v[2]?`<p lang="ar" dir="rtl">${v[2]}</p>`:'')+`<p class="big">${v[0]}</p><p class="dim">${v[1]}</p>`;
     const f=L.map(m=>({...m,e:get(m.id,t),c:get(m.id,t,'coran')})).sort((a,b)=>(b.e?.s||0)-(a.e?.s||0)),n=f.filter(x=>x.e?.s).length;
     $('ft').textContent=n?`Ce matin, ${n} ${n>1?'frères':'frère'} à la mosquée`:'Ce matin à la mosquée';
     const la=f.filter(x=>x.e?.s).slice(0,8).map((x,i)=>{const a=AVA[mem[x.id].avatar??-1];return{p:PO[i],st:a?`--q:${a.q};--k:${a.k==='#b23a44'?'#f8f3ea':a.k};--m:${TAP[i]};--p:${a.p};--r:${a.r||''}`:TENUES[i],m:a?.t?'man2':'man'}});
     $('folk').innerHTML=la.sort((a,b)=>a.p[1]-b.p[1]).map(({p:[x,y,s],st,m})=>`<use href="#${m}" style="${st}" transform="translate(${x} ${y}) scale(${s})"/>`).join('');
-    $('pix').innerHTML=f.filter(m=>m.e?.photo).map(m=>`<div class="pc"><button class="ph" data-ph="${esc(m.id)}" aria-label="Voir la photo de ${esc(m.name)}"><img data-p="${esc(m.e.photo)}" alt=""></button><span class="pa">${av(m.id)}</span><div><p><b>${esc(m.name)}</b>${m.c?.s?'<small>A lu le Coran</small>':''}</p>${heart(m.id,t)}</div></div>`).join('');
-    // Les présents en photo, sinon en ligne ; le reste du groupe en petits avatars, sans nom ni mention.
-    $('autres').innerHTML=f.filter(m=>!m.e?.s).map(m=>`<span role="img" aria-label="${esc(m.name)}${m.c?.s?', a lu le Coran':''}">${ring(0,m.c?.s,av(m.id),0,1)}</span>`).join('');
-    $('feed').innerHTML=f.filter(m=>m.e?.s&&!m.e.photo).map(m=>`<li>${ring(m.e?.s,m.c?.s,av(m.id))}<div><b>${esc(m.name)}</b><span class="dim">${[m.e?.s?'Présent au fajr à la mosquée':'',m.c?.s?'A lu le Coran':''].filter(Boolean).join('<br>')}</span></div>${m.e?.s&&!m.e.photo?heart(m.id,t):''}</li>`).join('')}
+    // Même vignette pour tous les présents : la photo, sinon l'avatar au centre. La mienne en dernier.
+    $('pix').innerHTML=f.filter(m=>m.e?.s).sort((a,b)=>(a.id===mid)-(b.id===mid)||!a.e.photo-!b.e.photo).map(m=>`<div class="pc">${m.e.photo?`<button class="ph" data-ph="${esc(m.id)}" aria-label="Voir la photo de ${esc(m.name)}"><img data-p="${esc(m.e.photo)}" alt=""></button><span class="pa">${av(m.id)}</span>`:`<div class="ph sp s${Object.keys(mem).sort().indexOf(m.id)%4}"><svg class="mt" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kh)"/></svg>${av(m.id,92)}</div>`}<div><p><b>${esc(m.name)}</b>${m.c?.s?'<small>A lu le Coran</small>':''}</p>${heart(m.id,t)}</div></div>`).join('');
+    // Rien sur ceux qui n'ont pas validé : on ne montre que les présents.
+    if($('vide'))$('vide').hidden=n>0}
   if(tab==='cal'){
     const d=dt(ym+'-01'),pad=(d.getDay()+6)%7,len=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
     $('mt').textContent=cap(fmt(d,{month:'long',year:'numeric'}));$('next').disabled=ym>=t.slice(0,7);
@@ -224,9 +227,9 @@ const fans=(m,k)=>{const L=(lk[m+k]||[]).filter(x=>mem[x]).map(x=>x===mid?'toi':
 const love=e=>{const b=e.target.closest('[data-lk]');if(!b)return;const m=b.dataset.lk,k=b.dataset.k,on=(lk[m+k]||[]).includes(mid);
   act(async()=>{if(on)await run(sb.from('likes').delete().eq('auteur',mid).eq('membre',m).eq('jour',k));else await run(sb.from('likes').insert({auteur:mid,membre:m,jour:k}));
     lk[m+k]=(lk[m+k]||[]).filter(x=>x!==mid);if(!on)lk[m+k].push(mid)})};
-$('msgs').addEventListener('click',love);$('feed').addEventListener('click',love);$('pix').addEventListener('click',love);
+$('msgs').addEventListener('click',love);$('pix').addEventListener('click',love);
 // Pas d'enregistrement des photos par appui long ou clic droit (une capture d'écran reste possible).
-for(const t of['contextmenu','dragstart'])document.addEventListener(t,e=>{if(e.target.closest('.ph,.pm,.hb img,#dlg'))e.preventDefault()});
+for(const t of['contextmenu','dragstart'])document.addEventListener(t,e=>{if(e.target.closest('.ph,.pm,.pl,.hb img,#dlg'))e.preventDefault()});
 function evt(e){
   const nom=e.membre===mid?'Tu as':esc(mem[e.membre]?.name||'Ancien membre')+' a',j=key(new Date(e.a))===e.k?'':' du '+esc(fmt(dt(e.k),{day:'numeric',month:'long'})),tx=`${nom} validé ${e.membre===mid?'ton':'son'} fajr à la mosquée${j}${e.photo?' et ajouté une photo':''}`;
   return e.photo?`<div class="ev"><button class="ph" data-ph="${esc(e.membre)}" data-k="${e.k}" aria-label="${tx}. Agrandir la photo"><img data-p="${esc(e.photo)}" alt=""></button><div>${av(e.membre)}<div><b>${tx}</b>${fans(e.membre,e.k)}</div>${heart(e.membre,e.k)}</div></div>`:`<div class="el">${IC.fajr}<span>${tx}</span>${heart(e.membre,e.k)}</div>`;
