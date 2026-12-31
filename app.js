@@ -103,7 +103,8 @@ function card(el,m,k){
   const mine=m===mid,t=k===now(),off=busy?'disabled':'';
   el.innerHTML=(t&&el.id==='today'?'':`<p>${esc(cap(long(k)))}</p>`)+part('fajr')+part('coran')+(mine&&!get(m,k)&&!get(m,k,'coran')?`<button class="exc" data-a="exc" ${off}>Voyage, maladie, garde : excuser ${t?'ce jour':'ce jour-là'}</button>`:'');el.dataset.k=k;el.setAttribute('aria-busy',busy);
   function part(y){const e=get(m,k,y),x=T[y];
-    const suite=t&&mine&&e?.s&&y==='fajr'?stats(mid,'0000','fajr').run:0,lp=mine&&e?.s&&!e.photo,aide=y==='coran'?'Appui long pour corriger':'Appui long pour ajouter une photo';// Validé : aucun bouton, les options s'ouvrent par appui long.
+    const suite=t&&mine&&e?.s&&y==='fajr'?stats(mid,'0000','fajr').run:0,lp=mine&&e?.s&&(t||!e.photo),aide=y==='coran'?'Appui long pour corriger':e?.photo?'Appui long pour modifier':'Appui long pour ajouter une photo';// Aujourd'hui, ma photo n'apparaît que dans « Ce matin ».
+    // Validé : aucun bouton, les options s'ouvrent par appui long.
     let h=`<div class="hb ${y} ${e?.s?'ok':''}"><${lp?`button class="hd pl" data-pm="${k}" data-py="${y}" aria-label="${x.oui}. ${aide}"`:'div class="hd"'}><span class="tl">${IC[y]}</span><div><b>${e?(e.x?x.nom:e.s?x.oui:x.non):t?x.q:x.q2}</b><span class="dim">${e?(e.x?'Jour excusé':suite>1?suite+' fajrs consécutifs':esc(cap(when(e,k)))):''}</span>${lp?`<span class="dim lt">${busy?'Un instant…':aide}</span>`:''}</div>${e?.s?'<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg>':''}</${lp?'button':'div'}>`;
     if(lp)return h+'</div>';
     // Ma photo : rien d'apparent, les options s'ouvrent par appui long.
@@ -196,8 +197,8 @@ function render(){
     $('ft').textContent=n?`Ce matin, ${n} ${n>1?'frères':'frère'} à la mosquée`:'Ce matin à la mosquée';
     const la=f.filter(x=>x.e?.s).slice(0,8).map((x,i)=>{const a=AVA[mem[x.id].avatar??-1];return{p:PO[i],st:a?`--q:${a.q};--k:${a.k==='#b23a44'?'#f8f3ea':a.k};--m:${TAP[i]};--p:${a.p};--r:${a.r||''}`:TENUES[i],m:a?.t?'man2':'man'}});
     $('folk').innerHTML=la.sort((a,b)=>a.p[1]-b.p[1]).map(({p:[x,y,s],st,m})=>`<use href="#${m}" style="${st}" transform="translate(${x} ${y}) scale(${s})"/>`).join('');
-    // Même vignette pour tous les présents : la photo, sinon l'avatar au centre. La mienne en dernier.
-    $('pix').innerHTML=f.filter(m=>m.e?.s).sort((a,b)=>(a.id===mid)-(b.id===mid)||!a.e.photo-!b.e.photo).map(m=>`<div class="pc">${m.e.photo?`<button class="ph" data-ph="${esc(m.id)}" aria-label="Voir la photo de ${esc(m.name)}"><img data-p="${esc(m.e.photo)}" alt=""></button><span class="pa">${av(m.id)}</span>`:`<div class="ph sp s${Object.keys(mem).sort().indexOf(m.id)%4}"><svg class="mt" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kh)"/></svg>${av(m.id,92)}</div>`}<div><p><b>${esc(m.name)}</b>${m.c?.s?'<small>A lu le Coran</small>':''}</p>${heart(m.id,t)}</div></div>`).join('');
+    // Même vignette pour tous les présents : la photo, sinon l'avatar au centre. La mienne en premier.
+    $('pix').innerHTML=f.filter(m=>m.e?.s).sort((a,b)=>(b.id===mid)-(a.id===mid)||!a.e.photo-!b.e.photo).map(m=>`<div class="pc${m.id===mid?' moi':''}">${m.e.photo?`<button class="ph" data-ph="${esc(m.id)}" aria-label="Voir la photo de ${esc(m.name)}"><img data-p="${esc(m.e.photo)}" alt=""></button><span class="pa">${av(m.id)}</span>`:`<div class="ph sp s${Object.keys(mem).sort().indexOf(m.id)%4}"><svg class="mt" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kh)"/></svg>${av(m.id,92)}</div>`}<div><p><b>${esc(m.name)}</b>${m.c?.s?'<small>A lu le Coran</small>':''}</p>${heart(m.id,t)}</div></div>`).join('');
     // Rien sur ceux qui n'ont pas validé : on ne montre que les présents.
     if($('vide'))$('vide').hidden=n>0}
   if(tab==='cal'){

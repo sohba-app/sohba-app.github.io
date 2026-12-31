@@ -1,7 +1,7 @@
-// Animation d'ouverture : true = à chaque ouverture ; false = seulement à la première de la journée.
-const TOUJOURS = true;
+// Animation d'ouverture : à la première ouverture du matin (3 h à midi), et à la toute première ouverture de l'app.
 try {
-  const j = new Date().toDateString();
-  if (!TOUJOURS && localStorage.getItem('fajr-ouverture') === j) document.documentElement.className = 'deja';
-  else localStorage.setItem('fajr-ouverture', j);
+  const d = new Date(), jour = d.toDateString(), vu = localStorage.getItem('fajr-ouverture');
+  const matin = d.getHours() >= 3 && d.getHours() < 12;
+  if (!vu || matin && vu !== jour) localStorage.setItem('fajr-ouverture', matin ? jour : 'vue');
+  else document.documentElement.className = 'deja';
 } catch {}
