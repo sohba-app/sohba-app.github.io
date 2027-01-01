@@ -163,6 +163,12 @@ function stats(m,from,ty){
   return{n,days,run,best,ex,rate:days?Math.round(100*n/days):0};
 }
 // « J'y serai » : l'intention se pose le jour pour le lendemain.
+// Date hégirienne : calendrier d'Oumm al-Qura, calculé par le téléphone. La Grande Mosquée de Paris a la même date pour rajab 1448 ; mettre DECALAGE à -1 si elle commence un mois un jour plus tard, à 1 si un jour plus tôt.
+const DECALAGE=0,LUNES=['Mouharram','Safar','Rabi al-awwal','Rabi ath-thani','Joumada al-oula','Joumada ath-thania','Rajab','Chaabane','Ramadan','Chawwal','Dhou al-qi’da','Dhou al-hijja'];
+function hijri(){
+  try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'});if(!f.resolvedOptions().calendar.startsWith('islamic'))return[];
+    const p=Object.fromEntries(f.formatToParts(new Date(add(now(),DECALAGE)+'T12:00:00Z')).map(x=>[x.type,x.value])),l=LUNES[p.month-1];if(!l||!+p.day)return[];const [a,...b]=l.split(' ');return[`${+p.day===1?'1er':+p.day} ${a}`,[...b,parseInt(p.year)].join(' ')]}catch{return[]}
+}
 // Intention : proposée de 17 h à 8 h, toujours pour le prochain fajr (donc « ce matin » après minuit).
 function engage(){
   const h=new Date().getHours(),nuit=h<8;$('eng').hidden=h>=8&&h<17||nuit&&!!get(mid,now());if($('eng').hidden){$('eng').innerHTML='';return}
@@ -178,7 +184,8 @@ function render(){
   if(inn)$('who').innerHTML=av(mid);
   const home=!inn||tab==='jour',done=y=>!!(inn&&get(mid,t,y)?.s);
   $('sky').className='sky'+(home?'':' mini')+(!inn||done('fajr')?' up':'')+(done('coran')?' lampe':'');
-  $('hi').textContent=!inn?'Sohba':home?mem[mid].name:{cal:'Mon suivi',fil:'Messages'}[tab];
+  const [dj,da]=inn&&home?hijri():[];if($('hj')){$('hj').textContent=da||'';$('hj').hidden=!da}$('hi').className=da?'date':'';
+  $('hi').textContent=!inn?'Sohba':home?dj||mem[mid].name:{cal:'Mon suivi',fil:'Messages'}[tab];
   for(const x of['jour','cal','fil'])$('v-'+x).hidden=!inn||tab!==x;
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
   document.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===per));

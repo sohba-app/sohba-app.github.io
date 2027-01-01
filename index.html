@@ -204,7 +204,7 @@ h1{font-size:24px;padding-top:8px}#who{padding:0;border:0;min-height:0;border-ra
 <g class="lamp" id="lampe"><circle class="lit" cx="200" cy="146" r="62" fill="url(#gl)"/><path fill="none" stroke="#e9bd78" stroke-width="1.400" d="M200 66v44"/><circle cx="200" cy="112" r="3" fill="none" stroke="#e9bd78" stroke-width="1.400"/>
 <path fill="#c9974f" d="M190 126q2-8 10-11 8 3 10 11zM187 126h26v3h-26zM190 164h20l-3 6h-14zM198 170h4v6h-4z"/><path class="glass" d="M188 129h24l3 17-5 18h-20l-5-18z"/><path fill="none" stroke="#c9974f" stroke-width="1.500" d="M188 129l-3 17 5 18M212 129l3 17-5 18M200 129v35M185 146h30M194 129l-2 17 3 18M206 129l2 17-3 18"/></g>
 </svg>
-<div class="top"><h1 id="hi">Sohba</h1><button id="who" aria-label="Mon compte" hidden></button></div>
+<div class="top"><div><h1 id="hi">Sohba</h1><p id="hj" hidden></p></div><button id="who" aria-label="Mon compte" hidden></button></div>
 </header>
 
 <style>
@@ -238,7 +238,7 @@ h1{font-size:24px;padding-top:8px}#who{padding:0;border:0;min-height:0;border-ra
 <style>
 
 .hb{background:var(--up);border-radius:26px;margin-top:12px;overflow:hidden}
-#v-jour{padding-top:16px}.hb .hd{display:flex;gap:14px;align-items:center;padding:14px 16px 12px}.hb .hd>div{flex:1}.hb .row button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.hb b{display:block;font-size:19px;line-height:1.25}
+#hi.date{font-size:clamp(20px,6.3vw,27px);line-height:1.1;text-shadow:0 1px 8px #03151d}#hj{margin:3px 0 0;font-size:clamp(14px,4.1vw,17px);line-height:1.25;color:#e6dcc8;text-shadow:0 1px 6px #03151d}#v-jour{padding-top:16px}.hb .hd{display:flex;gap:14px;align-items:center;padding:14px 16px 12px}.hb .hd>div{flex:1}.hb .row button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.hb b{display:block;font-size:19px;line-height:1.25}
 .ic{width:22px;height:22px;flex:none}.tl{display:grid;place-items:center;width:46px;height:46px;border-radius:16px;background:#154753;color:var(--dawn);flex:none}.tl .ic{width:30px;height:30px}
 .hb.ok .tl{background:var(--dawn);color:var(--on)}
 .hb .row{padding:0 16px 14px}.hb .two button{flex:1;min-height:48px;font-size:17px;border-radius:27px}
@@ -330,4 +330,4 @@ dialog img{display:block;max-width:100%;max-height:72vh;margin:auto;border-radiu
 <dialog id="pmd" aria-label="Ma photo du fajr" style="width:min(94vw,360px)"><div class="col"><p id="pmh" style="margin:4px 0 8px;font-size:19px;line-height:1.35;text-align:center" hidden><b>Fajr validé</b><br><span class="dim">Tu veux partager une photo ?</span></p><button id="pmc" class="go">Changer la photo</button><button id="pms">Supprimer la photo</button><button id="pme">Corriger</button><p id="pmt" class="dim" role="status" style="margin:0"></p><button id="pmf">Fermer</button></div></dialog>
 <dialog id="dlg"><img id="di" alt="Photo du jour"><p id="dt"></p><button id="dc">Fermer</button></dialog>
 
-<script src="supabase.js"></script><script src="config.js"></script><script src="app.js?v=6"></script></body></html>
+<script src="supabase.js"></script><script src="config.js"></script><script src="app.js?v=7"></script></body></html>
